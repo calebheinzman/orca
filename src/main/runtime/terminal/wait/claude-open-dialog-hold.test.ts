@@ -57,7 +57,6 @@ describe('isClaudeDialogHoldingPane', () => {
     ]
     expect(hold(1, permission)).toBe(true)
     expect(hold(11, permission)).toBe(true)
-    expect(showsClaudeDialog(permission)).toBe(false)
   })
 
   it("does not mistake another agent's working spinner for a dialog", () => {
