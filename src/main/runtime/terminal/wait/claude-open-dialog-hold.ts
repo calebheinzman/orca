@@ -1,6 +1,7 @@
 import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
 
-// Why a cap: Esc posts no hook, so a dismissed dialog's row can outlive it; a draft can be abandoned.
+// Why a cap: Esc posts no hook, so with no screen to read a dismissed dialog's row can outlive it;
+// a draft can be abandoned.
 export const USER_INPUT_HOLD_CAP_MS = 10 * 60_000
 // A dialog is painted at the bottom of the screen; older rows are scrollback.
 const DIALOG_REGION_LINES = 14
@@ -19,7 +20,8 @@ function hasCursoredOptionList(lines: readonly string[]): boolean {
 }
 
 /** Claude keeps its rest-glyph title during dialogs without OSC 7501; Esc emits no dismissal hook.
- * Trust readable screen evidence and cap otherwise-unretired hook rows. */
+ * A readable screen decides for a row of any age, since a question box waits indefinitely (#64278);
+ * only an unreadable one falls back to the capped hook row. */
 export function isClaudeDialogHoldingPane(args: {
   row: AgentStatusIpcPayload | null
   respawnedAt: number | undefined
@@ -30,13 +32,14 @@ export function isClaudeDialogHoldingPane(args: {
   if (
     row?.agentType !== 'claude' ||
     (row.state !== 'waiting' && row.state !== 'blocked') ||
-    row.receivedAt < (args.respawnedAt ?? -1) ||
-    (args.now ?? Date.now()) - row.receivedAt > USER_INPUT_HOLD_CAP_MS
+    row.receivedAt < (args.respawnedAt ?? -1)
   ) {
     return false
   }
   const lines = args.readScreenLines()
-  return lines === null || showsClaudeDialog(lines)
+  return lines === null
+    ? (args.now ?? Date.now()) - row.receivedAt <= USER_INPUT_HOLD_CAP_MS
+    : showsClaudeDialog(lines)
 }
 
 export function showsClaudeDialog(lines: readonly string[]): boolean {

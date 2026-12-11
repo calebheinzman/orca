@@ -69,8 +69,12 @@ export function isHeldRestoredPermission(
   )
 }
 
-/** The freshest live hook row for a terminal, joined on any of its handles or pane keys. */
-export function selectFreshExplicitAgentStatusRow(args: HookRowJoin): AgentStatusIpcPayload | null {
+/** The freshest live hook row for a terminal, joined on any of its handles or pane keys.
+ *  A caller that confirms the row on screen may accept older rows through `staleAfterMs`. */
+export function selectFreshExplicitAgentStatusRow(
+  args: HookRowJoin,
+  staleAfterMs = AGENT_STATUS_STALE_AFTER_MS
+): AgentStatusIpcPayload | null {
   const now = Date.now()
   const handles = new Set(args.handles)
   const paneKeys = new Set(args.paneKeys)
@@ -82,8 +86,7 @@ export function selectFreshExplicitAgentStatusRow(args: HookRowJoin): AgentStatu
     if (
       !row.state ||
       typeof row.receivedAt !== 'number' ||
-      (!row.paneSleep &&
-        now - (row.evidenceObservedAt ?? row.receivedAt) > AGENT_STATUS_STALE_AFTER_MS) ||
+      (!row.paneSleep && now - (row.evidenceObservedAt ?? row.receivedAt) > staleAfterMs) ||
       !(isLiveObservation(row) || isHeldRestoredPermission(row, args))
     ) {
       continue

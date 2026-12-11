@@ -200,7 +200,8 @@ export abstract class OrcaRuntimeWithResolveAuthoritativeTerminalWaitPermission 
   private isClaudeDialogHoldingPty(ptyId: string): boolean {
     const join = this.readHookRowJoinForPty(ptyId)
     return isClaudeDialogHoldingPane({
-      row: join ? selectFreshExplicitAgentStatusRow(join) : null,
+      // Any age: a question box waits indefinitely, and the hold checks the screen before holding.
+      row: join ? selectFreshExplicitAgentStatusRow(join, Number.POSITIVE_INFINITY) : null,
       respawnedAt: this.agentPromptExplicitStatusFloorByPtyId.get(ptyId),
       readScreenLines: () => this.readLiveTerminalScreenLines(ptyId)
     })
