@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
-import { isClaudeDialogHoldingPane, showsClaudeDialog } from './claude-open-dialog-hold'
+import { isClaudeDialogHoldingPane, showsAgentDialog } from './claude-open-dialog-hold'
 
 const NOW = 1_800_000_000_000
 // Captured from Claude Code 2.1.341: every option carries a description row.
@@ -23,7 +23,8 @@ function hold(minutesOld: number, lines: readonly string[] | null): boolean {
     agentType: 'claude',
     state: 'waiting',
     prompt: '',
-    receivedAt: NOW - minutesOld * 60_000
+    receivedAt: NOW - minutesOld * 60_000,
+    stateStartedAt: NOW - minutesOld * 60_000
   }
   return isClaudeDialogHoldingPane({
     row,
@@ -60,6 +61,6 @@ describe('isClaudeDialogHoldingPane', () => {
   })
 
   it("does not mistake another agent's working spinner for a dialog", () => {
-    expect(showsClaudeDialog(['⠏ Thinking... (esc to cancel, 5s)'])).toBe(false)
+    expect(showsAgentDialog(['⠏ Thinking... (esc to cancel, 5s)'])).toBe(false)
   })
 })
