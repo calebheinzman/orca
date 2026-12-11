@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
-import { isClaudeDialogHoldingPane } from './claude-open-dialog-hold'
+import { isClaudeDialogHoldingPane, showsClaudeDialog } from './claude-open-dialog-hold'
 
 const NOW = 1_800_000_000_000
 // Captured from Claude Code 2.1.341: every option carries a description row.
@@ -44,5 +44,9 @@ describe('isClaudeDialogHoldingPane', () => {
   it('caps the hold on the hook row alone when the screen cannot be read', () => {
     expect(hold(1, null)).toBe(true)
     expect(hold(11, null)).toBe(false)
+  })
+
+  it("does not mistake another agent's working spinner for a dialog", () => {
+    expect(showsClaudeDialog(['⠏ Thinking... (esc to cancel, 5s)'])).toBe(false)
   })
 })
