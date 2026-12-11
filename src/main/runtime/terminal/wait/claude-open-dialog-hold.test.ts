@@ -46,6 +46,20 @@ describe('isClaudeDialogHoldingPane', () => {
     expect(hold(11, null)).toBe(false)
   })
 
+  it('holds for Claude dialogs whose only footer hint is a lowercase esc to cancel', () => {
+    // Footer captured from Claude Code 2.1.345; a wrapped option hides the cursored-list rule.
+    const permission = [
+      ' Do you want to proceed?',
+      ' ❯ 1. Yes',
+      '      (runs the command once)',
+      '   2. No',
+      ' tab to amend · ctrl+x r to report unwanted prompt · esc to cancel'
+    ]
+    expect(hold(1, permission)).toBe(true)
+    expect(hold(11, permission)).toBe(true)
+    expect(showsClaudeDialog(permission)).toBe(false)
+  })
+
   it("does not mistake another agent's working spinner for a dialog", () => {
     expect(showsClaudeDialog(['⠏ Thinking... (esc to cancel, 5s)'])).toBe(false)
   })

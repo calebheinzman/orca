@@ -8,6 +8,9 @@ const DIALOG_REGION_LINES = 14
 // Claude Code 2.1.341 lowercases "enter to select" (#64278); a lowercase "esc to cancel" is also
 // Gemini CLI's working spinner ("(esc to cancel, 5s)"), so it is not a dialog footer on its own.
 const DIALOG_FOOTER_RE = /[Ee]nter to select|Esc to cancel/
+// On a pane already known to run Claude, whose working hint is "esc to interrupt", Claude's own
+// lowercase footer also ends other dialogs (permission, MCP elicitation) with "esc to cancel".
+const CLAUDE_PANE_DIALOG_FOOTER_RE = /[Ee]nter to select|[Ee]sc to cancel/
 // Why String.raw: the orcad bundle must stay ASCII, and the formatter unescapes regex literals.
 const CURSORED_OPTION_RE = new RegExp(String.raw`^\s*\u276F \d+\. `)
 const OPTION_RE = /^\s+\d+\. /
@@ -41,12 +44,16 @@ export function isClaudeDialogHoldingPane(args: {
   const lines = args.readScreenLines()
   return lines === null
     ? (args.now ?? Date.now()) - row.receivedAt <= USER_INPUT_HOLD_CAP_MS
-    : showsClaudeDialog(lines)
+    : showsDialog(lines, CLAUDE_PANE_DIALOG_FOOTER_RE)
+}
+
+function showsDialog(lines: readonly string[], footerRe: RegExp): boolean {
+  const region = lines.filter((line) => line.trim() !== '').slice(-DIALOG_REGION_LINES)
+  return region.some((line) => footerRe.test(line)) || hasCursoredOptionList(region)
 }
 
 export function showsClaudeDialog(lines: readonly string[]): boolean {
-  const region = lines.filter((line) => line.trim() !== '').slice(-DIALOG_REGION_LINES)
-  return region.some((line) => DIALOG_FOOTER_RE.test(line)) || hasCursoredOptionList(region)
+  return showsDialog(lines, DIALOG_FOOTER_RE)
 }
 
 // Claude's permission dialog: "Claude Code will automatically block this request in 1:59, ...".
