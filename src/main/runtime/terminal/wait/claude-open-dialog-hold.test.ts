@@ -3,7 +3,17 @@ import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/cont
 import { isClaudeDialogHoldingPane } from './claude-open-dialog-hold'
 
 const NOW = 1_800_000_000_000
-const DIALOG = ['❯ 1. Patch the caller', '  2. Fix the helper', 'Enter to select · Esc to cancel']
+// Captured from Claude Code 2.1.341: every option carries a description row.
+const DIALOG = [
+  '  Ask · Color',
+  '  Which color do you prefer?',
+  '  ❯ 1. Red',
+  '       A warm, bold color often tied to energy and passion.',
+  '    2. Blue',
+  '       A cool, calm color often tied to trust and stability.',
+  '    3. Type something else',
+  '  ↑/↓ to navigate · enter to select · esc to cancel'
+]
 const COMPOSER = ['─'.repeat(40), '❯ ', '─'.repeat(40)]
 
 function hold(minutesOld: number, lines: readonly string[] | null): boolean {

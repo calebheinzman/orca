@@ -30,17 +30,17 @@ afterEach(() => {
 })
 
 const RULE = '─'.repeat(80)
+// Captured from Claude Code 2.1.341.
 const QUESTION_BOX = [
   RULE,
-  ' ☐ Approach',
-  '',
-  'Which approach should I take?',
-  '',
-  '❯ 1. Patch the caller',
-  '  2. Fix the helper',
-  '  3. Type something.',
-  '',
-  'Enter to select · ↑/↓ to navigate · Esc to cancel'
+  '  Ask · Color',
+  '  Which color do you prefer?',
+  '  ❯ 1. Red',
+  '       A warm, bold color often tied to energy and passion.',
+  '    2. Blue',
+  '       A cool, calm color often tied to trust and stability.',
+  '    3. Type something else',
+  '  ↑/↓ to navigate · enter to select · esc to cancel'
 ]
 const COMPOSER = [RULE, '❯ ', RULE]
 
@@ -49,7 +49,7 @@ function paint(lines: readonly string[]): string {
 }
 
 describe('Claude question box mail hold', () => {
-  it.each([11, 31])(
+  it.each([1, 11, 31])(
     'types no wake into a question box left open %i minutes',
     async (minutesOpen) => {
       vi.useFakeTimers()
